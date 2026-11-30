@@ -11,8 +11,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.UUID;
-
 @RestController
 @RequestMapping("/api/v1/tenants")
 public class TenantController {
@@ -39,10 +37,17 @@ public class TenantController {
                              .body(user);
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping()
     public ResponseEntity<ResponseDTO> patchTenant(
-            @RequestBody PatchDTO updates, @PathVariable UUID id) {
-        ResponseDTO updatedTenant = tenantService.patchProfileById(id, updates);
+            @RequestBody PatchDTO updates,
+            @CookieValue(name = SecurityConstants.SESSION_COOKIE_NAME) String sessionToken
+                                                  ) {
+        AuthSession session = sessionManager.get(sessionToken);
+        if (session == null) {
+            throw new InvalidRequestStateException("Invalid request");
+        }
+        ResponseDTO updatedTenant = tenantService.patchProfileById(session.getUserId(),
+                                                                   updates);
         return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT)
                              .body(updatedTenant);
     }
