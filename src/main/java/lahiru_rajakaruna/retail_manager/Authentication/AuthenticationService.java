@@ -25,7 +25,11 @@ public class AuthenticationService {
     private final SessionManager sessionManager;
     private final SecureTokenGenerator secureTokenGenerator;
 
-    public AuthenticationService(TenantService tenantService, ITenantRepository tenantRepo, PasswordEncoder passwordEncoder, SessionManager sessionManager, SecureTokenGenerator secureTokenGenerator) {
+    public AuthenticationService(
+            TenantService tenantService, ITenantRepository tenantRepo,
+            PasswordEncoder passwordEncoder, SessionManager sessionManager,
+            SecureTokenGenerator secureTokenGenerator
+                                ) {
         this.tenantService = tenantService;
         this.tenantRepo = tenantRepo;
         this.passwordEncoder = passwordEncoder;
@@ -56,11 +60,14 @@ public class AuthenticationService {
 
         Shop shop = tenant.getShop();
         String sessionToken = secureTokenGenerator.getToken(32);
-        String rawCSRFToken = secureTokenGenerator.getToken(32);
-        AuthSession session = new AuthSession(tenant.getId(), (shop != null) ? shop
-                                                                               .getId() : null, tenant.getPhoneNumber(), UserRole.TENANT, rawCSRFToken);
+        String csrfToken = secureTokenGenerator.getToken(32);
+        AuthSession session = new AuthSession(tenant.getId(),
+                                              (shop != null) ? shop.getId() : null,
+                                              tenant.getPhoneNumber(),
+                                              UserRole.TENANT,
+                                              csrfToken);
         sessionManager.set(sessionToken, session);
-        return new LoginResult(rawCSRFToken, sessionToken);
+        return new LoginResult(csrfToken, sessionToken);
     }
 
     @Transactional
@@ -72,11 +79,14 @@ public class AuthenticationService {
         requireStrongPassword(password);
 
         String passwordHash = passwordEncoder.encode(password);
-        tenantService.createTenant(new CreateTenantDTO(phoneNumber, passwordHash));
+        tenantService.createTenant(new CreateTenantDTO(phoneNumber,
+                                                       passwordHash));
     }
 
     private void requireValidPhoneNumber(String phone) {
-        boolean validPhone = Pattern.matches("\\+947[24680] [0-9]{2} [0-9]{2} [0-9]{3}", phone);
+        boolean validPhone = Pattern.matches(
+                "\\+947[24680] [0-9]{2} [0-9]{2} [0-9]{3}",
+                phone);
 
         if (!validPhone) {
             throw new IllegalArgumentException("Invalid phone");
@@ -85,7 +95,8 @@ public class AuthenticationService {
 
     private void requireStrongPassword(String password) {
         boolean hasNumbers = password.matches("(.*\\d.*)+");
-        boolean hasSpecialCharacters = password.matches("(.*[!@#$%^&*()\\-_=+\\[\\]{}|;:,.<>/?~].*)");
+        boolean hasSpecialCharacters = password.matches(
+                "(.*[!@#$%^&*()\\-_=+\\[\\]{}|;:,.<>/?~].*)");
         boolean hasSimpleCaseLetters = password.matches("(.*[a-z].*)+");
         boolean hasUpperCaseLetters = password.matches("(.*[A-Z].*)");
 
@@ -106,7 +117,8 @@ public class AuthenticationService {
 
     private void requireNonNull(Object o, String message) {
         if (o == null) {
-            throw new IllegalArgumentException("Null Parameter: %s".formatted(message));
+            throw new IllegalArgumentException("Null Parameter: %s".formatted(
+                    message));
         }
     }
 }
