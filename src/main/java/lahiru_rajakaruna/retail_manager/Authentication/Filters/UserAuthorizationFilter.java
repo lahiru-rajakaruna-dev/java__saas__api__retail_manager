@@ -80,6 +80,9 @@ public class UserAuthorizationFilter extends OncePerRequestFilter {
     private String getSessionToken(HttpServletRequest request) {
         Cookie sessionCookie = null;
         Cookie[] cookies = request.getCookies();
+        if (cookies == null) {
+            return null;
+        }
         for (Cookie cookie : cookies) {
             if (cookie.getName().equals(SecurityConstants.SESSION_COOKIE_NAME)) {
                 sessionCookie = cookie;
