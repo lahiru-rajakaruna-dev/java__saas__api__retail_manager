@@ -19,19 +19,21 @@ public class RegisterPayloadDTO {
     }
 
     private void checkPasswordStrength(String password) {
-        boolean lengthGreaterThan8 = password.length() >= 8;
+        boolean lengthGreaterThanEqualsTo8 = password.length() >= 8;
         boolean hasNumbers = password.matches(".*\\d.*");
-        boolean hasSpecialCharacters = password
-                .matches(".*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?]+.*");
+        boolean hasSpecialCharacters = password.matches(
+                ".*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?]+.*");
 
-        if (!lengthGreaterThan8) {
-            throw new IllegalArgumentException("Password must be at least 8 characters long");
+        if (!lengthGreaterThanEqualsTo8) {
+            throw new IllegalArgumentException(
+                    "Password must be at least 8 characters long");
         }
         if (!hasNumbers) {
             throw new IllegalArgumentException("Password must contain numbers");
         }
         if (!hasSpecialCharacters) {
-            throw new IllegalArgumentException("Password must contain special characters");
+            throw new IllegalArgumentException(
+                    "Password must contain special characters");
         }
     }
 }
