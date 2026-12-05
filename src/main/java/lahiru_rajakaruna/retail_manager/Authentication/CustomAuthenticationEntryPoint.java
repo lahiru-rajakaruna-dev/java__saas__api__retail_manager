@@ -3,6 +3,7 @@ package lahiru_rajakaruna.retail_manager.Authentication;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -17,11 +18,11 @@ public class CustomAuthenticationEntryPoint implements
     @Override
     public void commence(
             HttpServletRequest request, HttpServletResponse response,
-            AuthenticationException authException
+            @NonNull AuthenticationException authException
                         )
     throws IOException, ServletException {
-        System.out.println("UNAUTHORIZED_REQUEST: %s".formatted(request.getAttribute(
-                SecurityConstants.TRACE_ID)));
+        System.out.printf("UNAUTHORIZED_REQUEST: %s%n",
+                          request.getAttribute(SecurityConstants.TRACE_ID));
         response.sendError(HttpStatus.UNAUTHORIZED.value());
     }
 }
