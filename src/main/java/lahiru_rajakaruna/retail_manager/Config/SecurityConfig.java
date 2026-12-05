@@ -8,8 +8,10 @@ import lahiru_rajakaruna.retail_manager.Common.SecureTokenGenerator;
 import lahiru_rajakaruna.retail_manager.DefaultSecureTokenGenerator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,8 +27,10 @@ public class SecurityConfig {
     private final CustomAuthenticationEntryPoint authenticationEntryPoint;
     private final UserAuthorizationFilter userAuthorizationFilter;
 
-    public SecurityConfig(CustomAccessDeniedHandler accessDeniedHandler,
-            CustomAuthenticationEntryPoint authenticationEntryPoint, RedisSessionManager redisSessionManager) {
+    public SecurityConfig(
+            CustomAccessDeniedHandler accessDeniedHandler, CustomAuthenticationEntryPoint authenticationEntryPoint,
+            RedisSessionManager redisSessionManager
+                         ) {
         this.accessDeniedHandler = accessDeniedHandler;
         this.authenticationEntryPoint = authenticationEntryPoint;
         this.userAuthorizationFilter = new UserAuthorizationFilter(redisSessionManager);
@@ -39,20 +43,21 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSec) {
-        httpSec
-                .authorizeHttpRequests((authReq) -> authReq.requestMatchers("/error", "/auth/**", "/public/**")
-                                                           .permitAll()
-                                                           .anyRequest()
-                                                           .authenticated())
-                .csrf((csrf) -> csrf.disable())
-                .httpBasic((httpBasic) -> httpBasic.disable())
-                .formLogin((formLogin) -> formLogin.disable())
-                .addFilterAt(userAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
-                .sessionManagement(
-                        (sessionManager) -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .exceptionHandling(
-                        (exception) -> exception.authenticationEntryPoint(authenticationEntryPoint)
-                                                .accessDeniedHandler(accessDeniedHandler));
+        httpSec.csrf(AbstractHttpConfigurer::disable)
+               .httpBasic(AbstractHttpConfigurer::disable)
+               .formLogin(AbstractHttpConfigurer::disable)
+               .sessionManagement((sessionManager) -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+               .addFilterAt(userAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
+               .exceptionHandling((exception) -> exception.authenticationEntryPoint(authenticationEntryPoint)
+                                                          .accessDeniedHandler(accessDeniedHandler))
+               .authorizeHttpRequests((authReq) -> authReq.requestMatchers("/public/**", "/error/**")
+                                                          .permitAll()
+                                                          .requestMatchers(HttpMethod.GET, "/auth/can-i")
+                                                          .permitAll()
+                                                          .requestMatchers("/auth/**")
+                                                          .hasAnyRole("GUEST")
+                                                          .anyRequest()
+                                                          .hasAnyRole("GUEST", "TENANT", "ADMIN"));
 
         return httpSec.build();
     }
