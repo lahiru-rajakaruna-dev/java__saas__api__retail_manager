@@ -1,6 +1,6 @@
 package lahiru_rajakaruna.retail_manager.Authentication.DTOs;
 
-import lahiru_rajakaruna.retail_manager.Authentication.ResponseErrorType;
+import lahiru_rajakaruna.retail_manager.Authentication.CanIResponseStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,7 +11,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class CanIResponseDTO {
-    private ResponseErrorType error = null;
-    private String csrf = null;
-    private String message = null;
+    public CanIResponseStatus status;
+    public String payload;
 }
