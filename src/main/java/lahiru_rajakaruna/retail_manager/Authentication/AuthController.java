@@ -1,9 +1,6 @@
 package lahiru_rajakaruna.retail_manager.Authentication;
 
-import lahiru_rajakaruna.retail_manager.Authentication.DTOs.CanIResult;
-import lahiru_rajakaruna.retail_manager.Authentication.DTOs.LoginPayloadDTO;
-import lahiru_rajakaruna.retail_manager.Authentication.DTOs.LoginResult;
-import lahiru_rajakaruna.retail_manager.Authentication.DTOs.LoginSuccessPayload;
+import lahiru_rajakaruna.retail_manager.Authentication.DTOs.*;
 import lahiru_rajakaruna.retail_manager.Common.ResponsePayload;
 import lahiru_rajakaruna.retail_manager.Common.SessionManager;
 import lahiru_rajakaruna.retail_manager.Tenant.DTOs.CreateTenantDTO;
@@ -23,21 +20,25 @@ public class AuthController {
     }
 
     @GetMapping("/can-i")
-    public ResponseEntity<Object> canIAccess(
+    public ResponseEntity<CanIResponseDTO> canIAccess(
             @CookieValue(value = SecurityConstants.SESSION_COOKIE_NAME, required = false) String sessionToken,
             @RequestHeader(name = SecurityConstants.CSRF_HEADER) String csrfToken
-                                            ) {
+                                                     ) {
         CanIResult result = authService.canI(sessionToken, csrfToken);
-
-        ResponseCookie sessionCookie = ResponseCookie.from(SecurityConstants.SESSION_COOKIE_NAME, result.sessionToken())
-                                                     .httpOnly(true)
-                                                     .maxAge(SecurityConstants.DEFAULT_SESSION_TTL_24)
-                                                     .path("/")
-                                                     .secure(true)
-                                                     .build();
-        return ResponseEntity.ok()
-                             .header(HttpHeaders.SET_COOKIE, sessionCookie.toString())
-                             .body(result.payload());
+        ResponseCookie sessionCookie = null;
+        if (result.isGUEST()) {
+            sessionCookie = ResponseCookie.from(SecurityConstants.SESSION_COOKIE_NAME, result.sessionToken())
+                                          .httpOnly(true)
+                                          .maxAge(SecurityConstants.DEFAULT_SESSION_TTL_24)
+                                          .path("/")
+                                          .secure(true)
+                                          .build();
+        }
+        ResponseEntity<CanIResponseDTO> response = ResponseEntity.ok().body(result.payload());
+        if (sessionCookie != null) {
+            response.getHeaders().add(HttpHeaders.SET_COOKIE, sessionCookie.toString());
+        }
+        return response;
     }
 
 
@@ -66,7 +67,6 @@ public class AuthController {
             @RequestBody() CreateTenantDTO registerPayload
                                      ) {
         this.authService.register(registerPayload.getPhoneNumber(), registerPayload.getPassword());
-        return ResponseEntity.status(HttpStatus.OK)
-                             .body(new ResponsePayload("Registration Successful"));
+        return ResponseEntity.status(HttpStatus.OK).body(new ResponsePayload("Registration Successful"));
     }
 }
