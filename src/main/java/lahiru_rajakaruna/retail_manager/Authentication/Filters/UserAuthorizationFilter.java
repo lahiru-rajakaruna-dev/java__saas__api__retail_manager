@@ -31,18 +31,23 @@ public class UserAuthorizationFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request, @NonNull HttpServletResponse response,
-            @NonNull FilterChain filterChain
-                                   )
+    protected void doFilterInternal(HttpServletRequest request,
+                                    @NonNull HttpServletResponse response,
+                                    @NonNull FilterChain filterChain)
     throws ServletException, IOException {
         String sessionToken = getSessionToken(request);
-        AuthSession session = sessionToken == null ? null : sessionManager.get(sessionToken);
+        AuthSession session = sessionToken == null ? null : sessionManager.get(
+                sessionToken);
         String csrfToken = getCSRFToken(request);
 
         if (!isNull(session) && !isNull(csrfToken)) {
             if (csrfTokenMatched(session.getCsrfToken(), csrfToken)) {
-                authenticate(session.getUserId().toString(), getCredentials(session), getAuthorities(session));
+                authenticate(
+                        session.getUserId()
+                               .toString(),
+                        getCredentials(session),
+                        getAuthorities(session)
+                            );
             }
         }
         filterChain.doFilter(request, response);
@@ -56,21 +61,41 @@ public class UserAuthorizationFilter extends OncePerRequestFilter {
         return new UserCredentials(session.getPhone(), session.getCsrfToken());
     }
 
-    private void authenticate(
-            String principal, UserCredentials credentials,
-            Collection<GrantedAuthority> grantedAuthorities
-                             ) {
+    /**
+     * Creates empty security context, places a UserAuthenticationToken inside
+     * security context and set the context in the security context holder.
+     *
+     * @param principal          Authenticating user's id
+     * @param credentials        UserCredentials instance containing
+     *                           authenticating
+     *                           user's credentials
+     * @param grantedAuthorities Collection containing
+     *                           authenticating user's authorities
+     */
+    private void authenticate(String principal,
+                              UserCredentials credentials,
+                              Collection<GrantedAuthority> grantedAuthorities) {
         SecurityContext securityContext = SecurityContextHolder.createEmptyContext();
         UserAuthenticationToken authentication = new UserAuthenticationToken(principal,
                                                                              credentials,
-                                                                             grantedAuthorities);
+                                                                             grantedAuthorities
+        );
         securityContext.setAuthentication(authentication);
         SecurityContextHolder.setContext(securityContext);
     }
 
+    /**
+     * CSRF is a random secure bytes converted to a string, this function
+     * compares individual bytes
+     *
+     * @param sessionCSRF token saved within session
+     * @param requestCSRF token extracted from the request
+     */
     private boolean csrfTokenMatched(String sessionCSRF, String requestCSRF) {
-        return MessageDigest.isEqual(sessionCSRF.getBytes(StandardCharsets.UTF_8),
-                                     requestCSRF.getBytes(StandardCharsets.UTF_8));
+        return MessageDigest.isEqual(
+                sessionCSRF.getBytes(StandardCharsets.UTF_8),
+                requestCSRF.getBytes(StandardCharsets.UTF_8)
+                                    );
     }
 
     private boolean isNull(Object object) {
@@ -84,7 +109,8 @@ public class UserAuthorizationFilter extends OncePerRequestFilter {
             return null;
         }
         for (Cookie cookie : cookies) {
-            if (cookie.getName().equals(SecurityConstants.SESSION_COOKIE_NAME)) {
+            if (cookie.getName()
+                      .equals(SecurityConstants.SESSION_COOKIE_NAME)) {
                 sessionCookie = cookie;
                 break;
             }
