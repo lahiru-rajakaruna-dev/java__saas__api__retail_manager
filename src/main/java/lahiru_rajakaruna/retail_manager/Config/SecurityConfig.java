@@ -2,10 +2,10 @@ package lahiru_rajakaruna.retail_manager.Config;
 
 import lahiru_rajakaruna.retail_manager.Authentication.CustomAccessDeniedHandler;
 import lahiru_rajakaruna.retail_manager.Authentication.CustomAuthenticationEntryPoint;
+import lahiru_rajakaruna.retail_manager.Authentication.DefaultSecureTokenGenerator;
 import lahiru_rajakaruna.retail_manager.Authentication.Filters.UserAuthorizationFilter;
 import lahiru_rajakaruna.retail_manager.Authentication.RedisSessionManager;
 import lahiru_rajakaruna.retail_manager.Common.SecureTokenGenerator;
-import lahiru_rajakaruna.retail_manager.DefaultSecureTokenGenerator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -28,12 +28,14 @@ public class SecurityConfig {
     private final UserAuthorizationFilter userAuthorizationFilter;
 
     public SecurityConfig(
-            CustomAccessDeniedHandler accessDeniedHandler, CustomAuthenticationEntryPoint authenticationEntryPoint,
+            CustomAccessDeniedHandler accessDeniedHandler,
+            CustomAuthenticationEntryPoint authenticationEntryPoint,
             RedisSessionManager redisSessionManager
                          ) {
         this.accessDeniedHandler = accessDeniedHandler;
         this.authenticationEntryPoint = authenticationEntryPoint;
-        this.userAuthorizationFilter = new UserAuthorizationFilter(redisSessionManager);
+        this.userAuthorizationFilter = new UserAuthorizationFilter(
+                redisSessionManager);
     }
 
     @Bean
@@ -46,18 +48,29 @@ public class SecurityConfig {
         httpSec.csrf(AbstractHttpConfigurer::disable)
                .httpBasic(AbstractHttpConfigurer::disable)
                .formLogin(AbstractHttpConfigurer::disable)
-               .sessionManagement((sessionManager) -> sessionManager.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-               .addFilterAt(userAuthorizationFilter, UsernamePasswordAuthenticationFilter.class)
-               .exceptionHandling((exception) -> exception.authenticationEntryPoint(authenticationEntryPoint)
-                                                          .accessDeniedHandler(accessDeniedHandler))
-               .authorizeHttpRequests((authReq) -> authReq.requestMatchers("/public/**", "/error/**")
+               .sessionManagement((sessionManager) -> sessionManager.sessionCreationPolicy(
+                       SessionCreationPolicy.STATELESS))
+               .addFilterAt(userAuthorizationFilter,
+                            UsernamePasswordAuthenticationFilter.class)
+               .exceptionHandling((exception) -> exception.authenticationEntryPoint(
+                                                                  authenticationEntryPoint)
+                                                          .accessDeniedHandler(
+                                                                  accessDeniedHandler))
+               .authorizeHttpRequests((authReq) -> authReq.requestMatchers(
+                                                                  "/public/**",
+                                                                  "/error/**")
                                                           .permitAll()
-                                                          .requestMatchers(HttpMethod.GET, "/auth/can-i")
+                                                          .requestMatchers(
+                                                                  HttpMethod.GET,
+                                                                  "/auth/can-i")
                                                           .permitAll()
-                                                          .requestMatchers("/auth/**")
+                                                          .requestMatchers(
+                                                                  "/auth/**")
                                                           .hasAnyRole("GUEST")
                                                           .anyRequest()
-                                                          .hasAnyRole("GUEST", "TENANT", "ADMIN"));
+                                                          .hasAnyRole("GUEST",
+                                                                      "TENANT",
+                                                                      "ADMIN"));
 
         return httpSec.build();
     }
