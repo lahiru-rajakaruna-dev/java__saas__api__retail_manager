@@ -3,9 +3,9 @@ package lahiru_rajakaruna.retail_manager.AuthTests;
 
 import lahiru_rajakaruna.retail_manager.Authentication.AuthenticationService;
 import lahiru_rajakaruna.retail_manager.Authentication.DTOs.LoginResult;
+import lahiru_rajakaruna.retail_manager.Authentication.DefaultSecureTokenGenerator;
 import lahiru_rajakaruna.retail_manager.Authentication.RedisSessionManager;
 import lahiru_rajakaruna.retail_manager.Common.EActiveState;
-import lahiru_rajakaruna.retail_manager.DefaultSecureTokenGenerator;
 import lahiru_rajakaruna.retail_manager.Shop.IShopRepository;
 import lahiru_rajakaruna.retail_manager.Tenant.ITenantRepository;
 import lahiru_rajakaruna.retail_manager.Tenant.Tenant;

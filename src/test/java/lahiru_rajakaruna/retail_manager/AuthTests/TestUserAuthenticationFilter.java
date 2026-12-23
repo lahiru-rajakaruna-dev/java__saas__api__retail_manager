@@ -3,12 +3,12 @@ package lahiru_rajakaruna.retail_manager.AuthTests;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import lahiru_rajakaruna.retail_manager.Authentication.DTOs.AuthSession;
+import lahiru_rajakaruna.retail_manager.Authentication.DefaultSecureTokenGenerator;
 import lahiru_rajakaruna.retail_manager.Authentication.Filters.UserAuthorizationFilter;
 import lahiru_rajakaruna.retail_manager.Authentication.SecurityConstants;
 import lahiru_rajakaruna.retail_manager.Authentication.UserRole;
 import lahiru_rajakaruna.retail_manager.Common.SecureTokenGenerator;
 import lahiru_rajakaruna.retail_manager.Common.SessionManager;
-import lahiru_rajakaruna.retail_manager.DefaultSecureTokenGenerator;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,7 +43,11 @@ public class TestUserAuthenticationFilter {
     }
 
     private AuthSession getAuthSession(String csrf) {
-        return new AuthSession(UUID.randomUUID(), null, "0718574888", UserRole.TENANT, csrf);
+        return new AuthSession(UUID.randomUUID(),
+                               null,
+                               "0718574888",
+                               UserRole.TENANT,
+                               csrf);
     }
 
     @BeforeEach
@@ -57,8 +61,10 @@ public class TestUserAuthenticationFilter {
         try {
             authFilter.doFilter(mockRequest, mockResponse, mockFilterChain);
             SecurityContext sc = SecurityContextHolder.getContext();
-            Assertions.assertThat(sc).isNotNull();
-            Assertions.assertThat(sc.getAuthentication()).isNull();
+            Assertions.assertThat(sc)
+                      .isNotNull();
+            Assertions.assertThat(sc.getAuthentication())
+                      .isNull();
         } catch (ServletException | IOException e) {
             System.out.println(e.getMessage());
         }
@@ -71,8 +77,10 @@ public class TestUserAuthenticationFilter {
         try {
             authFilter.doFilter(mockRequest, mockResponse, mockFilterChain);
             SecurityContext sc = SecurityContextHolder.getContext();
-            Assertions.assertThat(sc).isNotNull();
-            Assertions.assertThat(sc.getAuthentication()).isNull();
+            Assertions.assertThat(sc)
+                      .isNotNull();
+            Assertions.assertThat(sc.getAuthentication())
+                      .isNull();
         } catch (ServletException | IOException e) {
             System.out.println(e.getMessage());
         }
@@ -82,14 +90,18 @@ public class TestUserAuthenticationFilter {
     public void shouldNotAuthenticateWhenCSRFTokenIsNull() {
         String SESSION_COOKIE = secureTokenGenerator.getToken(32);
         String CSRF_TOKEN = secureTokenGenerator.getToken(32);
-        Cookie sessionCookie = new Cookie(SecurityConstants.SESSION_COOKIE_NAME, SESSION_COOKIE);
+        Cookie sessionCookie = new Cookie(SecurityConstants.SESSION_COOKIE_NAME,
+                                          SESSION_COOKIE);
         mockRequest.setCookies(sessionCookie);
-        Mockito.when(sessionManager.get(Mockito.eq(SESSION_COOKIE))).thenReturn(getAuthSession(CSRF_TOKEN));
+        Mockito.when(sessionManager.get(Mockito.eq(SESSION_COOKIE)))
+               .thenReturn(getAuthSession(CSRF_TOKEN));
         try {
             authFilter.doFilter(mockRequest, mockResponse, mockFilterChain);
             SecurityContext sc = SecurityContextHolder.getContext();
-            Assertions.assertThat(sc).isNotNull();
-            Assertions.assertThat(sc.getAuthentication()).isNull();
+            Assertions.assertThat(sc)
+                      .isNotNull();
+            Assertions.assertThat(sc.getAuthentication())
+                      .isNull();
         } catch (ServletException | IOException e) {
             System.out.println(e.getMessage());
         }
@@ -98,14 +110,18 @@ public class TestUserAuthenticationFilter {
     @Test
     public void shouldNotAuthenticateWhenSessionTokenIsInvalid() {
         String SESSION_COOKIE = secureTokenGenerator.getToken(32);
-        Cookie sessionCookie = new Cookie(SecurityConstants.SESSION_COOKIE_NAME, SESSION_COOKIE);
+        Cookie sessionCookie = new Cookie(SecurityConstants.SESSION_COOKIE_NAME,
+                                          SESSION_COOKIE);
         mockRequest.setCookies(sessionCookie);
-        Mockito.when(sessionManager.get(Mockito.any())).thenReturn(null);
+        Mockito.when(sessionManager.get(Mockito.any()))
+               .thenReturn(null);
         try {
             authFilter.doFilter(mockRequest, mockResponse, mockFilterChain);
             SecurityContext sc = SecurityContextHolder.getContext();
-            Assertions.assertThat(sc).isNotNull();
-            Assertions.assertThat(sc.getAuthentication()).isNull();
+            Assertions.assertThat(sc)
+                      .isNotNull();
+            Assertions.assertThat(sc.getAuthentication())
+                      .isNull();
         } catch (ServletException | IOException e) {
             System.out.println(e.getMessage());
         }
@@ -115,15 +131,19 @@ public class TestUserAuthenticationFilter {
     public void shouldNotAuthenticateWhenCSRFMissMatch() {
         String CSRF_TOKEN = secureTokenGenerator.getToken(32);
         String SESSION_TOKEN = secureTokenGenerator.getToken(32);
-        Cookie sessionCookie = new Cookie(SecurityConstants.SESSION_COOKIE_NAME, SESSION_TOKEN);
+        Cookie sessionCookie = new Cookie(SecurityConstants.SESSION_COOKIE_NAME,
+                                          SESSION_TOKEN);
         mockRequest.setCookies(sessionCookie);
-        Mockito.when(sessionManager.get(Mockito.eq(SESSION_TOKEN))).thenReturn(getAuthSession("this-is-csrf"));
+        Mockito.when(sessionManager.get(Mockito.eq(SESSION_TOKEN)))
+               .thenReturn(getAuthSession("this-is-csrf"));
 
         try {
             authFilter.doFilter(mockRequest, mockResponse, mockFilterChain);
             SecurityContext sc = SecurityContextHolder.getContext();
-            Assertions.assertThat(sc).isNotNull();
-            Assertions.assertThat(sc.getAuthentication()).isNull();
+            Assertions.assertThat(sc)
+                      .isNotNull();
+            Assertions.assertThat(sc.getAuthentication())
+                      .isNull();
         } catch (ServletException | IOException e) {
             System.out.println(e);
         }
@@ -133,16 +153,20 @@ public class TestUserAuthenticationFilter {
     public void shouldAuthenticateWhenValidSessionAndCSRFMatch() {
         String CSRF_TOKEN = secureTokenGenerator.getToken(32);
         String SESSION_TOKEN = secureTokenGenerator.getToken(32);
-        Cookie sessionCookie = new Cookie(SecurityConstants.SESSION_COOKIE_NAME, SESSION_TOKEN);
+        Cookie sessionCookie = new Cookie(SecurityConstants.SESSION_COOKIE_NAME,
+                                          SESSION_TOKEN);
         mockRequest.setCookies(sessionCookie);
         mockRequest.addHeader(SecurityConstants.CSRF_HEADER, CSRF_TOKEN);
-        Mockito.when(sessionManager.get(Mockito.eq(SESSION_TOKEN))).thenReturn(getAuthSession(CSRF_TOKEN));
+        Mockito.when(sessionManager.get(Mockito.eq(SESSION_TOKEN)))
+               .thenReturn(getAuthSession(CSRF_TOKEN));
 
         try {
             authFilter.doFilter(mockRequest, mockResponse, mockFilterChain);
             SecurityContext sc = SecurityContextHolder.getContext();
-            Assertions.assertThat(sc).isNotNull();
-            Assertions.assertThat(sc.getAuthentication()).isNotNull();
+            Assertions.assertThat(sc)
+                      .isNotNull();
+            Assertions.assertThat(sc.getAuthentication())
+                      .isNotNull();
         } catch (ServletException | IOException e) {
             System.out.println(e);
         }
