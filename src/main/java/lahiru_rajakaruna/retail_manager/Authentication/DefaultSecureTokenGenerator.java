@@ -1,4 +1,4 @@
-package lahiru_rajakaruna.retail_manager;
+package lahiru_rajakaruna.retail_manager.Authentication;
 
 import lahiru_rajakaruna.retail_manager.Common.SecureTokenGenerator;
 
@@ -8,9 +8,11 @@ import java.util.Base64;
 
 public class DefaultSecureTokenGenerator implements SecureTokenGenerator {
     private final SecureRandom sRand;
+
     public DefaultSecureTokenGenerator() {
         this.sRand = new SecureRandom();
     }
+
     @Override
     public String getToken(int byteLength) {
         byte[] bytes = new byte[byteLength];
