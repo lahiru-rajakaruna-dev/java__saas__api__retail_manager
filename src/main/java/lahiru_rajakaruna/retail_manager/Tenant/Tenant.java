@@ -4,10 +4,7 @@ import jakarta.persistence.*;
 import lahiru_rajakaruna.retail_manager.Common.BaseEntity;
 import lahiru_rajakaruna.retail_manager.Common.EActiveState;
 import lahiru_rajakaruna.retail_manager.Shop.Shop;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -15,6 +12,7 @@ import lombok.Setter;
 @Getter
 @Entity
 @Table
+@ToString
 public class Tenant extends BaseEntity {
 
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
