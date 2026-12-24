@@ -14,8 +14,10 @@ public class AuthController {
     private final AuthenticationService authService;
     private final SessionManager sessionManager;
 
-    public AuthController(AuthenticationService authService,
-                          RedisSessionManager redisSessionManager) {
+    public AuthController(
+            AuthenticationService authService,
+            RedisSessionManager redisSessionManager
+    ) {
         this.authService = authService;
         this.sessionManager = redisSessionManager;
     }
@@ -25,16 +27,15 @@ public class AuthController {
             @CookieValue(name = SecurityConstants.SESSION_COOKIE_NAME,
                          required = false) String sessionCookie,
             @RequestHeader(name = SecurityConstants.CSRF_HEADER,
-                           required = false) String csrfToken) {
+                           required = false) String csrfToken
+    ) {
         CanIResult result = authService.canI(sessionCookie, csrfToken);
-
         ResponseEntity<CanIResponseDTO> response = ResponseEntity.ok(result.payload());
-
         if (result.isGUEST()) {
             ResponseCookie guestSessionCookie = ResponseCookie.from(
                                                                       SecurityConstants.SESSION_COOKIE_NAME,
                                                                       result.sessionToken()
-                                                                   )
+                                                              )
                                                               .path("/")
                                                               .secure(true)
                                                               .httpOnly(true)
@@ -51,16 +52,18 @@ public class AuthController {
     public ResponseEntity<LoginSuccessPayload> login(
             @CookieValue(SecurityConstants.SESSION_COOKIE_NAME)
             String guestSessionToken,
-            @RequestBody LoginPayloadDTO loginPayload) {
+            @RequestBody LoginPayloadDTO loginPayload
+    ) {
+
         LoginResult loginResult = authService.login(
                 loginPayload.getPhoneNumber(),
                 loginPayload.getPassword()
-                                                   );
+        );
         sessionManager.delete(guestSessionToken);
         ResponseCookie sessionCookie = ResponseCookie.from(
                                                              SecurityConstants.SESSION_COOKIE_NAME,
                                                              loginResult.sessionToken()
-                                                          )
+                                                     )
                                                      .path("/")
                                                      .secure(true)
                                                      .httpOnly(true)
@@ -71,7 +74,7 @@ public class AuthController {
                              .header(
                                      HttpHeaders.SET_COOKIE,
                                      sessionCookie.toString()
-                                    )
+                             )
                              .body(new LoginSuccessPayload(
                                      "Login Successful",
                                      loginResult.csrfToken()
@@ -81,11 +84,12 @@ public class AuthController {
     @PostMapping(value = "/register",
                  consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> register(
-            @RequestBody() CreateTenantDTO registerPayload) {
+            @RequestBody() CreateTenantDTO registerPayload
+    ) {
         this.authService.register(
                 registerPayload.getPhoneNumber(),
                 registerPayload.getPassword()
-                                 );
+        );
         return ResponseEntity.status(HttpStatus.OK)
                              .body(new ResponsePayload("Registration Successful"));
     }
