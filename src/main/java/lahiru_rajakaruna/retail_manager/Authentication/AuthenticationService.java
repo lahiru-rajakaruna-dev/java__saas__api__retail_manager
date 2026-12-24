@@ -15,8 +15,6 @@ import lahiru_rajakaruna.retail_manager.Tenant.TenantService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -32,9 +30,12 @@ public class AuthenticationService {
     private final SecureTokenGenerator secureTokenGenerator;
 
     public AuthenticationService(
-            TenantService tenantService, ITenantRepository tenantRepo, PasswordEncoder passwordEncoder,
-            SessionManager sessionManager, SecureTokenGenerator secureTokenGenerator
-                                ) {
+            TenantService tenantService,
+            ITenantRepository tenantRepo,
+            PasswordEncoder passwordEncoder,
+            SessionManager sessionManager,
+            SecureTokenGenerator secureTokenGenerator
+    ) {
         this.tenantService = tenantService;
         this.tenantRepo = tenantRepo;
         this.passwordEncoder = passwordEncoder;
@@ -48,21 +49,33 @@ public class AuthenticationService {
         String guestCSRFToken = secureTokenGenerator.getToken(32);
         if (isNull(sessionToken)) {
             createGuestSession(guestSessionToken, guestCSRFToken);
-            CanIResponseDTO dto = new CanIResponseDTO(CanIResponseStatus.AUTH, guestCSRFToken);
+            CanIResponseDTO dto = new CanIResponseDTO(
+                    CanIResponseStatus.AUTH,
+                                                      guestCSRFToken
+            );
             return new CanIResult(dto, true, guestSessionToken);
         }
         AuthSession session = sessionManager.get(sessionToken);
         if (isNull(session)) {
             createGuestSession(guestSessionToken, guestCSRFToken);
-            CanIResponseDTO dto = new CanIResponseDTO(CanIResponseStatus.AUTH, guestCSRFToken);
+            CanIResponseDTO dto = new CanIResponseDTO(
+                    CanIResponseStatus.AUTH,
+                                                      guestCSRFToken
+            );
             return new CanIResult(dto, true, guestSessionToken);
         }
         if (isNull(csrfToken)) {
             String lostCSRFToken = session.getCsrfToken();
-            CanIResponseDTO dto = new CanIResponseDTO(CanIResponseStatus.CSRF, lostCSRFToken);
+            CanIResponseDTO dto = new CanIResponseDTO(
+                    CanIResponseStatus.CSRF,
+                                                      lostCSRFToken
+            );
             return new CanIResult(dto, false, null);
         }
-        CanIResponseDTO defaultDTO = new CanIResponseDTO(CanIResponseStatus.OK, null);
+        CanIResponseDTO defaultDTO = new CanIResponseDTO(
+                CanIResponseStatus.OK,
+                                                         null
+        );
         return new CanIResult(defaultDTO, false, null);
     }
 
@@ -71,18 +84,14 @@ public class AuthenticationService {
     }
 
     private void createGuestSession(String sessionToken, String csrfToken) {
-        AuthSession guestSession = new AuthSession(UUID.randomUUID(), null, null, UserRole.GUEST, csrfToken);
+        AuthSession guestSession = new AuthSession(
+                UUID.randomUUID(),
+                                                   null,
+                                                   null,
+                                                   UserRole.GUEST,
+                                                   csrfToken
+        );
         sessionManager.set(sessionToken, guestSession);
-    }
-
-    private boolean csrfTokenMatches(AuthSession session, String csrfToken) {
-        return MessageDigest.isEqual(session.getCsrfToken()
-                                            .getBytes(StandardCharsets.UTF_8),
-                                     csrfToken.getBytes(StandardCharsets.UTF_8));
-    }
-
-    private AuthSession getSession(String sessionToken) {
-        return sessionManager.get(sessionToken);
     }
 
     @Transactional
@@ -97,7 +106,6 @@ public class AuthenticationService {
          * HASHING ALGORITHM TAKES TIME TO MATCH. SO IF THERE IS NO TENANT HASHING ALGORITHM HAS NOTHING TO HASH AND
          * COMPARE AGAINST. BY PROVIDING A DUMMY HASH IT ADDS A DUMMY HASHING TIME.
          * */
-
         String hash = tenant != null ? tenant.getPasswordHash() : DUMMY_HASH;
         boolean passwordMatches = passwordEncoder.matches(password, hash);
 
@@ -108,11 +116,13 @@ public class AuthenticationService {
         Shop shop = tenant.getShop();
         String sessionToken = secureTokenGenerator.getToken(32);
         String csrfToken = secureTokenGenerator.getToken(32);
-        AuthSession session = new AuthSession(tenant.getId(),
-                                              (shop != null) ? shop.getId() : null,
-                                              tenant.getPhoneNumber(),
-                                              UserRole.TENANT,
-                                              csrfToken);
+        AuthSession session = new AuthSession(
+                tenant.getId(),
+                (shop != null) ? shop.getId() : null,
+                tenant.getPhoneNumber(),
+                UserRole.TENANT,
+                csrfToken
+        );
         sessionManager.set(sessionToken, session);
         return new LoginResult(csrfToken, sessionToken);
     }
@@ -126,11 +136,16 @@ public class AuthenticationService {
         requireStrongPassword(password);
 
         String passwordHash = passwordEncoder.encode(password);
-        tenantService.createTenant(new CreateTenantDTO(phoneNumber, passwordHash));
+        tenantService.createTenant(new CreateTenantDTO(
+                phoneNumber,
+                                                       passwordHash
+        ));
     }
 
     private void requireValidPhoneNumber(String phone) {
-        boolean validPhone = Pattern.matches("\\+947[24680] [0-9]{2} [0-9]{2} [0-9]{3}", phone);
+        boolean validPhone = Pattern.matches("\\+947[24680] [0-9]{2} [0-9]{2} [0-9]{3}",
+                                             phone
+        );
 
         if (!validPhone) {
             throw new IllegalArgumentException("Invalid phone");
@@ -139,11 +154,15 @@ public class AuthenticationService {
 
     private void requireStrongPassword(String password) {
         boolean hasNumbers = password.matches("(.*\\d.*)+");
-        boolean hasSpecialCharacters = password.matches("(.*[!@#$%^&*()\\-_=+\\[\\]{}|;:,.<>/?~].*)");
+        boolean hasSpecialCharacters = password.matches(
+                "(.*[!@#$%^&*()\\-_=+\\[\\]{}|;:,.<>/?~].*)");
         boolean hasSimpleCaseLetters = password.matches("(.*[a-z].*)+");
         boolean hasUpperCaseLetters = password.matches("(.*[A-Z].*)");
 
-        if (!hasNumbers || !hasSpecialCharacters || !hasSimpleCaseLetters || !hasUpperCaseLetters) {
+        if (!hasNumbers ||
+            !hasSpecialCharacters ||
+            !hasSimpleCaseLetters ||
+            !hasUpperCaseLetters) {
             throw new RuntimeException("Weak Password");
         }
     }
@@ -160,7 +179,8 @@ public class AuthenticationService {
 
     private void requireNonNull(Object o, String message) {
         if (o == null) {
-            throw new IllegalArgumentException("Null Parameter: %s".formatted(message));
+            throw new IllegalArgumentException("Null Parameter: %s".formatted(
+                    message));
         }
     }
 }
